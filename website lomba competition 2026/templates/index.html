@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consensus AI — Mesin Pencari Jurnal Ilmiah Berbasis AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button id="mobileMenuBtn" class="icon-btn" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand-inline">
+        <span class="brand-dot"></span>
+        <span>Consensus AI</span>
+      </div>
+      <button id="mobileCopilotBtn" class="icon-btn" aria-label="AI Copilot">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+    </header>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand" id="logoHomeBtn" role="button" tabindex="0">
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
+          </div>
+          <div>
+            <div class="brand-title">Consensus AI</div>
+            <div class="brand-sub" data-i18n="brand_sub">Scientific Search Engine</div>
+          </div>
+        </div>
+
+        <button id="newSearchNavBtn" class="btn-primary-full">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span data-i18n="nav_new_search">Pencarian Baru</span>
+        </button>
+
+        <nav class="nav-menu">
+          <button class="nav-item active" data-view="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span data-i18n="nav_search">Jelajahi Riset</span>
+          </button>
+          <button class="nav-item" data-view="library">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span data-i18n="nav_library">Koleksi &amp; Daftar</span>
+            <span id="savedCountBadge" class="badge-pill">0</span>
+          </button>
+          <button class="nav-item" data-view="history">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span data-i18n="nav_history">Riwayat Riset</span>
+          </button>
+          <button class="nav-item" id="openCopilotNavBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/></svg>
+            <span data-i18n="nav_copilot">AI Research Copilot</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="db-status-card">
+          <div class="db-status-row">
+            <span class="status-pulse"></span>
+            <span class="db-status-title" data-i18n="db_connected">Basis Data Terhubung</span>
+          </div>
+          <p class="db-status-desc">OpenAlex (250M+) • Europe PMC / PubMed (44M+) • Crossref (150M+)</p>
+        </div>
+
+        <div class="sidebar-controls">
+          <button id="langToggleBtn" class="control-chip" title="Ganti Bahasa / Switch Language">
+            <span id="langLabel">🇮🇩 ID</span>
+          </button>
+          <button id="themeToggleBtn" class="control-chip" title="Tema Terang/Gelap">
+            <span id="themeLabel">🌙 Dark</span>
+          </button>
+          <button id="settingsBtn" class="control-chip" title="Pengaturan AI">
+            ⚙️ <span data-i18n="settings_short">API</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- VIEW: SEARCH (Home + Results) -->
+      <section id="view-search" class="view active">
+        <!-- Hero Landing (hidden when results active, or compact) -->
+        <div id="heroSection" class="hero-section">
+          <div class="hero-badge">
+            <span class="status-pulse"></span>
+            <span data-i18n="hero_badge">Terhubung Langsung ke 400M+ Publikasi Ilmiah Peer-Reviewed</span>
+          </div>
+          <h1 class="hero-title" data-i18n="hero_title">Temukan jawaban berbasis bukti ilmiah, dalam hitungan detik.</h1>
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            Ajukan pertanyaan riset dalam Bahasa Indonesia atau Inggris. AI kami menelusuri jutaan jurnal, mengukur konsensus ilmiah, dan merangkum temuan dengan sitasi langsung.
+          </p>
+        </div>
+
+        <!-- Unified Search Box -->
+        <div id="searchContainer" class="search-container">
+          <form id="searchForm" class="search-box">
+            <div class="search-input-row">
+              <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                id="searchInput"
+                type="text"
+                autocomplete="off"
+                placeholder="Contoh: Does creatine improve cognitive function? / Apakah puasa intermiten efektif?"
+              />
+              <button type="button" id="clearSearchBtn" class="clear-btn hidden" title="Clear">&times;</button>
+              <button type="submit" id="searchSubmitBtn" class="btn-search">
+                <span data-i18n="btn_search">Telusuri</span>
+              </button>
+            </div>
+
+            <div class="search-toolbar">
+              <div class="mode-pills" role="group" aria-label="Search Mode">
+                <button type="button" class="mode-pill active" data-mode="pro">
+                  ✨ <span>Pro (AI + Meter)</span>
+                </button>
+                <button type="button" class="mode-pill" data-mode="deep">
+                  🔬 <span>Deep Search (30)</span>
+                </button>
+                <button type="button" class="mode-pill" data-mode="standard">
+                  📄 <span>Paper Search</span>
+                </button>
+              </div>
+
+              <div class="toolbar-actions">
+                <button type="button" id="toggleFiltersBtn" class="chip-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  <span data-i18n="filters_btn">Filter Akademik</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsible Advanced Academic Filters -->
+            <div id="filtersPanel" class="filters-panel hidden">
+              <div class="filter-grid">
+                <label class="filter-field">
+                  <span data-i18n="filter_year">Tahun Terbit</span>
+                  <select id="filterYear">
+                    <option value="">Semua Tahun</option>
+                    <option value="2024">Sejak 2024</option>
+                    <option value="2022">Sejak 2022</option>
+                    <option value="2020">Sejak 2020</option>
+                    <option value="2015">Sejak 2015</option>
+                  </select>
+                </label>
+
+                <label class="filter-field">
+                  <span data-i18n="filter_study">Jenis Studi</span>
+                  <select id="filterStudyType">
+                    <option value="all">Semua Jenis Studi</option>
+                    <option value="Meta-Analysis">Meta-Analysis</option>
+                    <option value="Systematic Review">Systematic Review</option>
+                    <option value="RCT">Randomized Controlled Trial (RCT)</option>
+                    <option value="Cohort Study">Cohort Study</option>
+                    <option value="Clinical Trial">Clinical Trial</option>
+                    <option value="Observational">Observational</option>
+                    <option value="Literature Review">Literature Review</option>
+                  </select>
+                </label>
+
+                <label class="filter-field">
+                  <span data-i18n="filter_cit">Minimal Sitasi</span>
+                  <select id="filterMinCitations">
+                    <option value="0">Bebas (0+)</option>
+                    <option value="10">10+ Sitasi</option>
+                    <option value="50">50+ Sitasi</option>
+                    <option value="100">100+ Sitasi</option>
+                    <option value="500">500+ Sitasi</option>
+                  </select>
+                </label>
+
+                <label class="filter-field">
+                  <span data-i18n="filter_sort">Urutkan</span>
+                  <select id="filterSort">
+                    <option value="relevance">Relevansi &amp; Bukti Terbaik</option>
+                    <option value="citations">Sitasi Terbanyak</option>
+                    <option value="newest">Terbaru</option>
+                    <option value="rigor">Kualitas Metodologi (Rigor)</option>
+                  </select>
+                </label>
+
+                <label class="filter-checkbox">
+                  <input type="checkbox" id="filterOpenAccess" />
+                  <span data-i18n="filter_oa">Hanya Open Access (PDF Gratis)</span>
+                </label>
+              </div>
+            </div>
+          </form>
+
+          <!-- Suggested Queries (visible on Home) -->
+          <div id="suggestedQueries" class="suggested-queries">
+            <div class="suggested-label" data-i18n="try_asking">Coba ajukan pertanyaan riset:</div>
+            <div class="suggested-chips">
+              <button type="button" class="suggest-chip" data-q="Does creatine improve cognitive function?">🧠 Does creatine improve cognitive function?</button>
+              <button type="button" class="suggest-chip" data-q="Is intermittent fasting effective for weight loss?">⏳ Is intermittent fasting effective for weight loss?</button>
+              <button type="button" class="suggest-chip" data-q="Do probiotics reduce anxiety and depression?">🦠 Do probiotics reduce anxiety and depression?</button>
+              <button type="button" class="suggest-chip" data-q="Apakah kurang tidur mempengaruhi memori dan otak?">😴 Apakah kurang tidur mempengaruhi memori?</button>
+              <button type="button" class="suggest-chip" data-q="Does mindfulness meditation reduce stress and cortisol?">🧘 Does mindfulness meditation reduce stress?</button>
+              <button type="button" class="suggest-chip" data-q="Impact of artificial intelligence on medical diagnosis accuracy">🤖 AI in medical diagnosis accuracy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature Highlights Grid (Home only) -->
+        <div id="homeFeatures" class="home-features">
+          <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3 data-i18n="feat1_title">Consensus Meter</h3>
+            <p data-i18n="feat1_desc">Visualisasi persentase Ya, Mungkin, dan Tidak dari bukti ilmiah untuk pertanyaan kausal maupun klinis.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🧪</div>
+            <h3 data-i18n="feat2_title">Deteksi Jenis Studi &amp; Rigor</h3>
+            <p data-i18n="feat2_desc">Otomatis mengenali Meta-Analysis, RCT, Systematic Review, ukuran sampel, dan skor kualitas bukti.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📑</div>
+            <h3 data-i18n="feat3_title">Sitasi &amp; Ekspor Lengkap</h3>
+            <p data-i18n="feat3_desc">Salin sitasi APA/MLA/Chicago/BibTeX dalam 1 klik, atau ekspor laporan ke PDF, Markdown, dan CSV.</p>
+          </div>
+        </div>
+
+        <!-- Loading Skeleton -->
+        <div id="loadingState" class="loading-state hidden">
+          <div class="spinner-row">
+            <div class="spinner"></div>
+            <div>
+              <div class="loading-title" data-i18n="loading_title">Menghubungi Basis Data Jurnal Ilmiah...</div>
+              <div class="loading-sub" data-i18n="loading_sub">Menganalisis abstrak dari OpenAlex, Europe PMC, &amp; Crossref serta menghitung Consensus Meter...</div>
+            </div>
+          </div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+
+        <!-- Error Banner -->
+        <div id="errorBanner" class="error-banner hidden"></div>
+
+        <!-- Search Results Area -->
+        <div id="resultsSection" class="results-section hidden">
+          <div class="results-meta-bar">
+            <div class="results-meta-left">
+              <span id="resultsCountText" class="results-count"></span>
+              <span id="translatedBadge" class="translated-badge hidden"></span>
+              <span id="sourcesStatusText" class="sources-status"></span>
+            </div>
+            <div class="results-meta-right">
+              <button type="button" id="askResultsCopilotBtn" class="btn-secondary-sm">
+                ✨ <span data-i18n="ask_copilot_btn">Tanya AI tentang hasil ini</span>
+              </button>
+              <div class="dropdown-wrap">
+                <button type="button" id="exportMenuBtn" class="btn-secondary-sm">
+                  ⬇️ <span data-i18n="export_btn">Ekspor</span>
+                </button>
+                <div id="exportDropdown" class="dropdown-menu hidden">
+                  <button type="button" data-export="pdf">📄 Laporan PDF (.pdf)</button>
+                  <button type="button" data-export="md">📝 Literature Review (.md)</button>
+                  <button type="button" data-export="csv">📊 Spreadsheet (.csv)</button>
+                  <button type="button" data-export="bib">📚 BibTeX (.bib)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Synthesis Grid: Consensus Meter + AI Summary -->
+          <div class="synthesis-grid">
+            <!-- Consensus Meter Card -->
+            <div id="consensusMeterCard" class="panel-card meter-card hidden">
+              <div class="panel-header">
+                <div class="panel-title-row">
+                  <span class="panel-icon">📊</span>
+                  <h2 data-i18n="meter_title">Consensus Meter</h2>
+                </div>
+                <span id="meterVerdictBadge" class="verdict-badge"></span>
+              </div>
+              <p id="meterSubtitle" class="meter-subtitle"></p>
+
+              <div class="meter-bar" role="img" aria-label="Consensus distribution">
+                <div id="meterBarYes" class="meter-seg yes" style="width:0%"></div>
+                <div id="meterBarPossibly" class="meter-seg possibly" style="width:0%"></div>
+                <div id="meterBarNo" class="meter-seg no" style="width:0%"></div>
+              </div>
+
+              <div class="meter-legend">
+                <button type="button" class="stance-filter-btn active" data-stance="all">
+                  <span data-i18n="stance_all">Semua</span> (<span id="countAll">0</span>)
+                </button>
+                <button type="button" class="stance-filter-btn yes" data-stance="yes">
+                  <span class="dot yes"></span> <span data-i18n="stance_yes">Ya</span> <strong id="pctYes">0%</strong>
+                </button>
+                <button type="button" class="stance-filter-btn possibly" data-stance="possibly">
+                  <span class="dot possibly"></span> <span data-i18n="stance_possibly">Mungkin</span> <strong id="pctPossibly">0%</strong>
+                </button>
+                <button type="button" class="stance-filter-btn no" data-stance="no">
+                  <span class="dot no"></span> <span data-i18n="stance_no">Tidak</span> <strong id="pctNo">0%</strong>
+                </button>
+              </div>
+            </div>
+
+            <!-- AI Pro Summary Card -->
+            <div id="aiSummaryCard" class="panel-card summary-card hidden">
+              <div class="panel-header">
+                <div class="panel-title-row">
+                  <span class="panel-icon">✨</span>
+                  <h2 data-i18n="ai_summary_title">Ringkasan AI Berbasis Bukti</h2>
+                </div>
+                <span id="aiEngineBadge" class="engine-badge"></span>
+              </div>
+              <div id="aiSummaryBody" class="ai-summary-body"></div>
+              <div id="aiTakeawaysBox" class="takeaways-box"></div>
+              <div id="aiMethodologyNote" class="methodology-note"></div>
+            </div>
+          </div>
+
+          <!-- Papers List -->
+          <div class="papers-header-row">
+            <h3 data-i18n="papers_heading">Jurnal &amp; Bukti Ilmiah</h3>
+            <span id="activeStanceNote" class="active-stance-note"></span>
+          </div>
+          <div id="papersList" class="papers-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: LIBRARY / LISTS -->
+      <section id="view-library" class="view hidden">
+        <div class="view-header">
+          <div>
+            <h1 data-i18n="lib_title">Koleksi &amp; Daftar Riset</h1>
+            <p class="view-sub" data-i18n="lib_sub">Kelola jurnal yang disimpan, tambahkan catatan riset, dan ekspor bibliografi.</p>
+          </div>
+          <div class="view-actions">
+            <button id="exportLibraryBibBtn" class="btn-secondary-sm">📚 Ekspor BibTeX</button>
+            <button id="exportLibraryPdfBtn" class="btn-secondary-sm">📄 Ekspor PDF</button>
+            <button id="newListModalBtn" class="btn-primary-sm">+ <span data-i18n="new_list_btn">Buat Daftar Baru</span></button>
+          </div>
+        </div>
+
+        <div class="library-layout">
+          <div class="lists-sidebar" id="listsContainer"></div>
+          <div class="saved-papers-pane" id="savedPapersContainer"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: HISTORY -->
+      <section id="view-history" class="view hidden">
+        <div class="view-header">
+          <div>
+            <h1 data-i18n="hist_title">Riwayat Pencarian Riset</h1>
+            <p class="view-sub" data-i18n="hist_sub">Klik salah satu kueri di bawah untuk menjalankan ulang pencarian jurnal secara real-time.</p>
+          </div>
+          <button id="clearHistoryBtn" class="btn-danger-sm" data-i18n="clear_history">Hapus Riwayat</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </main>
+
+    <!-- Right Copilot Drawer -->
+    <aside id="copilotDrawer" class="copilot-drawer hidden">
+      <div class="copilot-header">
+        <div>
+          <div class="copilot-title">✨ AI Research Copilot</div>
+          <div id="copilotScopeLabel" class="copilot-scope">Siap menganalisis jurnal</div>
+        </div>
+        <div class="copilot-header-actions">
+          <button id="copilotResetScopeBtn" class="chip-btn hidden" title="Gunakan semua hasil pencarian">Semua Hasil</button>
+          <button id="closeCopilotBtn" class="icon-btn" aria-label="Close">&times;</button>
+        </div>
+      </div>
+
+      <div id="copilotMessages" class="copilot-messages">
+        <div class="copilot-msg assistant">
+          <div class="copilot-bubble" data-i18n="copilot_welcome">
+            Halo! Saya Research Copilot. Lakukan pencarian jurnal terlebih dahulu atau klik <strong>Chat with Paper</strong> pada artikel mana pun untuk menanyakan metode, sampel, keterbatasan, atau kesimpulannya.
+          </div>
+        </div>
+      </div>
+
+      <div class="copilot-quick-prompts">
+        <button type="button" class="quick-prompt-chip" data-prompt="Apa kesimpulan utama dan bukti terkuat dari studi ini?">📌 Kesimpulan utama</button>
+        <button type="button" class="quick-prompt-chip" data-prompt="Jelaskan metodologi dan ukuran sampel yang digunakan.">🧪 Metodologi &amp; sampel</button>
+        <button type="button" class="quick-prompt-chip" data-prompt="Apa keterbatasan atau kelemahan penelitian ini?">⚠️ Keterbatasan</button>
+      </div>
+
+      <form id="copilotForm" class="copilot-input-bar">
+        <input id="copilotInput" type="text" placeholder="Tanyakan tentang jurnal ini..." autocomplete="off" />
+        <button type="submit" class="btn-primary-sm">Kirim</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- MODAL: Cite Paper -->
+  <div id="citeModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="citeModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📚 <span data-i18n="cite_modal_title">Generator Sitasi Otomatis</span></h3>
+        <button class="icon-btn" data-close-modal="citeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="cite-tabs">
+          <button type="button" class="cite-tab active" data-format="apa">APA 7th</button>
+          <button type="button" class="cite-tab" data-format="mla">MLA 9th</button>
+          <button type="button" class="cite-tab" data-format="chicago">Chicago</button>
+          <button type="button" class="cite-tab" data-format="harvard">Harvard</button>
+          <button type="button" class="cite-tab" data-format="bibtex">BibTeX</button>
+        </div>
+        <textarea id="citeOutput" class="cite-textarea" readonly rows="5"></textarea>
+        <div class="modal-footer">
+          <button id="copyCiteBtn" class="btn-primary-sm">📋 Salin Sitasi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Save Paper to List -->
+  <div id="saveModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="saveModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔖 <span data-i18n="save_modal_title">Simpan Jurnal ke Koleksi</span></h3>
+        <button class="icon-btn" data-close-modal="saveModal">&times;</button>
+      </div>
+      <form id="savePaperForm" class="modal-body">
+        <p id="savePaperTitlePreview" class="save-paper-preview"></p>
+        <label class="form-field">
+          <span data-i18n="choose_list">Pilih Daftar Riset</span>
+          <select id="saveListSelect"></select>
+        </label>
+        <label class="form-field">
+          <span data-i18n="add_note">Catatan Riset (Opsional)</span>
+          <textarea id="savePaperNote" rows="3" placeholder="Misal: Cocok untuk Bab 2 tinjauan pustaka..."></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="submit" class="btn-primary-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Related Papers -->
+  <div id="relatedModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="relatedModal"></div>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>🕸️ <span data-i18n="related_modal_title">Jurnal Terkait &amp; Jaringan Sitasi</span></h3>
+        <button class="icon-btn" data-close-modal="relatedModal">&times;</button>
+      </div>
+      <div id="relatedModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Create New List -->
+  <div id="newListModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="newListModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📁 <span data-i18n="new_list_title">Buat Daftar Riset Baru</span></h3>
+        <button class="icon-btn" data-close-modal="newListModal">&times;</button>
+      </div>
+      <form id="newListForm" class="modal-body">
+        <label class="form-field">
+          <span data-i18n="list_name_label">Nama Daftar</span>
+          <input id="newListName" type="text" required placeholder="Contoh: Skripsi - Kognisi &amp; Tidur" />
+        </label>
+        <label class="form-field">
+          <span data-i18n="list_desc_label">Deskripsi (Opsional)</span>
+          <input id="newListDesc" type="text" placeholder="Kumpulan jurnal pendukung..." />
+        </label>
+        <div class="modal-footer">
+          <button type="submit" class="btn-primary-sm">Buat Daftar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings (Optional LLM API Key) -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="settingsModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ <span data-i18n="settings_title">Pengaturan Mesin AI</span></h3>
+        <button class="icon-btn" data-close-modal="settingsModal">&times;</button>
+      </div>
+      <form id="settingsForm" class="modal-body">
+        <p class="settings-info" data-i18n="settings_desc">
+          Secara bawaan, Consensus AI menggunakan <strong>Built-in Scientific NLP Engine</strong> yang berjalan 100% tanpa API key. Opsional: masukkan Gemini atau OpenAI API key Anda untuk sintesis generatif tambahan.
+        </p>
+        <label class="form-field">
+          <span>Gemini / OpenAI API Key (Opsional)</span>
+          <input id="settingsApiKey" type="password" placeholder="AIza... atau sk-... (kosongkan untuk mode bawaan)" />
+        </label>
+        <div id="settingsKeyStatus" class="settings-status"></div>
+        <div class="modal-footer">
+          <button type="button" id="clearApiKeyBtn" class="btn-secondary-sm">Hapus Key</button>
+          <button type="submit" class="btn-primary-sm">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
